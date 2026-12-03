@@ -18,7 +18,7 @@
         </div>
     @endif
 
-    <form action="{{ route('organisateur.evenements.update', $evenement) }}" method="POST">
+    <form action="{{ route('organisateur.evenements.update', $evenement) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -75,11 +75,24 @@
         </div>
 
         <div style="margin-bottom: 25px;">
-            <label>URL de l'image</label>
-            <input type="url" name="image"
-                value="{{ old('image', $evenement->image) }}"
-                placeholder="https://example.com/image.jpg"
-                style="width: 100%; padding: 10px; margin-top: 5px;">
+            <label>Image de l'événement</label>
+
+            @if ($evenement->image)
+                <div style="margin: 10px 0;">
+                    <img src="{{ $evenement->image_url }}" alt="{{ $evenement->titre }}"
+                        style="max-width: 250px; max-height: 160px; object-fit: cover; border-radius: 8px; display: block;">
+                    <label style="display: inline-block; margin-top: 8px; font-size: 14px;">
+                        <input type="checkbox" name="supprimer_image" value="1">
+                        Supprimer l'image actuelle
+                    </label>
+                </div>
+            @endif
+
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp"
+                style="width: 100%; padding: 10px; margin-top: 5px; background: white;">
+            <small style="display: block; color: #777; margin-top: 5px;">
+                {{ $evenement->image ? 'Choisir un fichier remplacera l\'image actuelle. ' : '' }}Formats : JPG, PNG, WEBP — 2 Mo maximum.
+            </small>
         </div>
 
         <button type="submit"

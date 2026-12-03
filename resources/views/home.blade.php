@@ -33,7 +33,7 @@
         <div style="background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
 
             @if($evenement->image)
-                <img src="{{ $evenement->image }}" alt="{{ $evenement->titre }}" style="width:100%; height:180px; object-fit:cover;">
+                <img src="{{ $evenement->image_url }}" alt="{{ $evenement->titre }}" style="width:100%; height:180px; object-fit:cover;">
             @else
                 <div style="height:180px; background:#e8ddff; display:flex; align-items:center; justify-content:center; color:#6c3ac7;">
                     Aucune image disponible
@@ -74,7 +74,7 @@
         <div style="background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
 
             @if($evenement->image)
-                <img src="{{ $evenement->image }}" alt="{{ $evenement->titre }}" style="width:100%; height:180px; object-fit:cover;">
+                <img src="{{ $evenement->image_url }}" alt="{{ $evenement->titre }}" style="width:100%; height:180px; object-fit:cover;">
             @else
                 <div style="height:180px; background:#e8ddff; display:flex; align-items:center; justify-content:center; color:#6c3ac7;">
                     Aucune image disponible

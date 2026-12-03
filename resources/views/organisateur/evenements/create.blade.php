@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form action="{{ route('organisateur.evenements.store') }}" method="POST">
+    <form action="{{ route('organisateur.evenements.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <label for="titre">Titre</label>
@@ -102,15 +102,17 @@
             @endforeach
         </select>
 
-        <label for="image">URL de l'image (facultatif)</label>
+        <label for="image">Image de l'événement (facultatif)</label>
         <input
-            type="url"
+            type="file"
             id="image"
             name="image"
-            value="{{ old('image') }}"
-            placeholder="https://..."
-            style="width:100%; padding:12px; margin:8px 0 25px; border:1px solid #ddd; border-radius:6px;"
+            accept="image/jpeg,image/png,image/webp"
+            style="width:100%; padding:12px; margin:8px 0 6px; border:1px solid #ddd; border-radius:6px; background:white;"
         >
+        <small style="display:block; color:#777; margin-bottom:25px;">
+            Formats : JPG, PNG, WEBP — 2 Mo maximum.
+        </small>
 
         <button type="submit" class="btn">
             Créer l'événement

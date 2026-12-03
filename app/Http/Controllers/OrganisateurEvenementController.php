@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Models\Evenement;
 use App\Models\Category;
 
@@ -38,8 +40,15 @@ class OrganisateurEvenementController extends Controller
             'prix' => 'required|numeric|min:0',
             'nombre_places' => 'required|integer|min:1',
             'categorie_id' => 'required|exists:categories,id',
-            'image' => 'nullable|url',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        // Enregistrer l'image (si fournie) dans storage/app/public/evenements
+        $cheminImage = null;
+
+        if ($request->hasFile('image')) {
+            $cheminImage = $request->file('image')->store('evenements', 'public');
+        }
 
         Evenement::create([
             'titre' => $request->titre,
@@ -49,7 +58,7 @@ class OrganisateurEvenementController extends Controller
             'prix' => $request->prix,
             'nombre_places' => $request->nombre_places,
             'categorie_id' => $request->categorie_id,
-            'image' => $request->image,
+            'image' => $cheminImage,
             'organisateur_id' => auth()->id(),
         ]);
 
@@ -83,8 +92,21 @@ class OrganisateurEvenementController extends Controller
             'prix' => 'required|numeric|min:0',
             'nombre_places' => 'required|integer|min:1',
             'categorie_id' => 'required|exists:categories,id',
-            'image' => 'nullable|url',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        // Par défaut, on garde l'image actuelle
+        $cheminImage = $evenement->image;
+
+        if ($request->hasFile('image')) {
+            // Nouvelle image : on supprime l'ancienne puis on enregistre la nouvelle
+            $this->supprimerFichierImage($evenement->image);
+            $cheminImage = $request->file('image')->store('evenements', 'public');
+        } elseif ($request->boolean('supprimer_image')) {
+            // Case "Supprimer l'image actuelle" cochée
+            $this->supprimerFichierImage($evenement->image);
+            $cheminImage = null;
+        }
 
         $evenement->update([
             'titre' => $request->titre,
@@ -94,7 +116,7 @@ class OrganisateurEvenementController extends Controller
             'prix' => $request->prix,
             'nombre_places' => $request->nombre_places,
             'categorie_id' => $request->categorie_id,
-            'image' => $request->image,
+            'image' => $cheminImage,
         ]);
 
         return redirect()
@@ -108,13 +130,16 @@ class OrganisateurEvenementController extends Controller
         $evenement = Evenement::where('organisateur_id', auth()->id())
             ->findOrFail($id);
 
+        // Supprimer aussi le fichier image du disque
+        $this->supprimerFichierImage($evenement->image);
+
         $evenement->delete();
 
         return redirect()
             ->route('organisateur.evenements.index')
             ->with('success', 'Événement supprimé avec succès !');
     }
-    
+
     public function dashboard()
     {
         $totalUtilisateurs = \App\Models\User::count();
@@ -149,5 +174,13 @@ class OrganisateurEvenementController extends Controller
             'evenementsAVenir',
             'inscriptionsRecentes'
         ));
+    }
+
+    // Supprime un fichier image du disque (ignore les anciennes URL externes)
+    private function supprimerFichierImage(?string $chemin): void
+    {
+        if ($chemin && !Str::startsWith($chemin, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($chemin);
+        }
     }
 }

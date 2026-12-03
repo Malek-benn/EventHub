@@ -32,7 +32,7 @@
                     <div style="background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
 
                         @if($favori->evenement->image)
-                            <img src="{{ $favori->evenement->image }}"
+                            <img src="{{ $favori->evenement->image_url }}"
                                  alt="{{ $favori->evenement->titre }}"
                                  style="width:100%; height:190px; object-fit:cover;">
                         @else

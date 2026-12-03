@@ -21,7 +21,7 @@
         <div style="background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
 
             @if($evenement->image)
-                <img src="{{ $evenement->image }}"
+                <img src="{{ $evenement->image_url }}"
                      alt="{{ $evenement->titre }}"
                      style="width:100%; height:200px; object-fit:cover;">
             @else

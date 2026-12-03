@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 class Evenement extends Model
 {
@@ -27,6 +28,21 @@ class Evenement extends Model
         'date' => 'datetime',
         'prix' => 'decimal:2',
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        // Anciennes images enregistrées sous forme d'URL complète
+        if (Str::startsWith($this->image, ['http://', 'https://'])) {
+            return $this->image;
+        }
+
+        // Image téléversée : chemin relatif dans storage/app/public
+        return asset('storage/' . $this->image);
+    }
 
     public function categorie(): BelongsTo
     {

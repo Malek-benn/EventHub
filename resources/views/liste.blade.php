@@ -139,7 +139,7 @@
 
             <!-- Event image -->
             @if($evenement->image)
-                <img src="{{ $evenement->image }}"
+                <img src="{{ $evenement->image_url }}"
                      alt="{{ $evenement->titre }}"
                      style="width:100%; height:200px; object-fit:cover;">
             @else
